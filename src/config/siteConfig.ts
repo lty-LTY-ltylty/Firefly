@@ -42,17 +42,17 @@ const pages = resolvePageToggles({
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "Firefly",
+	title: "yysls-lty",
 
 	// 站点副标题
-	subtitle: "Demo site",
+	subtitle: "世界武侠，没有其他",
 
 	// 站点 URL
-	site_url: "https://firefly.cuteleaf.cn",
+	site_url: "https://firefly.a17736908021.workers.dev",
 
 	// 站点描述
 	description:
-		"Firefly 是一款基于 Astro 框架和 Fuwari 模板开发的清新美观且现代化个人博客主题模板，专为技术爱好者和内容创作者设计。该主题融合了现代 Web 技术栈，提供了丰富的功能模块和高度可定制的界面，让您能够轻松打造出专业且美观的个人博客网站。",
+		"《燕云十六声》是一款武侠开放世界 RPG，多端互通免费游玩。时代背景：五代十国乱世，你扮演少年剑客，探寻身世谜团，卷入权谋纷争。世界会随天气、时间、你的选择变化，行事不同，结局与江湖评价也不一样……",
 
 	// 站点关键词
 	keywords: [
