@@ -48,7 +48,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "世界武侠，没有其他",
 
 	// 站点 URL
-	site_url: "https://firefly.a17736908021.workers.dev",
+	site_url: "lty.xuwupiaomiao.cn",
 
 	// 站点描述
 	description:
