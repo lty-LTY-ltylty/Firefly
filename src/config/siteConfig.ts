@@ -48,7 +48,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "世界武侠，没有其他",
 
 	// 站点 URL
-	site_url: "https://lty.xuwupiaomiao.cn",
+	site_url: "https://blog.ltyyysls.me",
 
 	// 站点描述
 	description:
