@@ -1,0 +1,35 @@
+---
+// src/components/DailyQuote.astro
+---
+<div class="daily-quote-card">
+  <div class="dq-title">💬 每日一言</div>
+  <p id="quote-content">加载中...</p >
+  <span id="quote-author"></span>
+</div>
+
+<script>
+  fetch('https://api.ltyyysls.me/quotes')
+    .then(res => res.json())
+    .then(quotes => {
+      if (!quotes || quotes.length === 0) return;
+      const q = quotes[Math.floor(Math.random() * quotes.length)];
+      document.getElementById('quote-content').textContent = `“${q.content}”`;
+      document.getElementById('quote-author').textContent = `—— ${q.author}`;
+    })
+    .catch(() => {
+      document.getElementById('quote-content').textContent = '加载失败';
+    });
+</script>
+
+<style>
+  .daily-quote-card {
+    background: rgba(255,255,255,0.08);
+    padding: 12px 14px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+    font-size: 14px;
+  }
+  .dq-title { font-weight: bold; margin-bottom: 6px; }
+  #quote-content { margin: 0 0 4px; line-height: 1.5; }
+  #quote-author { opacity: 0.7; font-size: 12px; }
+</style>
