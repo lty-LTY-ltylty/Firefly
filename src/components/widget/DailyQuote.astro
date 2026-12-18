@@ -1,35 +1,54 @@
 ---
-// src/components/DailyQuote.astro
+// src/components/widget/DailyQuote.astro
 ---
-<div class="daily-quote-card">
-  <div class="dq-title">💬 每日一言</div>
-  <p id="quote-content">加载中...</p >
-  <span id="quote-author"></span>
+<div class="daily-quote-widget card-base">
+  <div class="dq-header">💬 每日一言</div>
+  <div id="dq-content" class="dq-content">加载中...</div>
+  <div id="dq-author" class="dq-author"></div>
 </div>
 
 <script>
-  fetch('https://api.ltyyysls.me/quotes')
-    .then(res => res.json())
-    .then(quotes => {
-      if (!quotes || quotes.length === 0) return;
+  async function loadQuote() {
+    try {
+      const res = await fetch('https://api.ltyyysls.me/quotes');
+      const quotes = await res.json();
+      if (!quotes || quotes.length === 0) {
+        document.getElementById('dq-content')!.textContent = '暂无内容';
+        return;
+      }
       const q = quotes[Math.floor(Math.random() * quotes.length)];
-      document.getElementById('quote-content').textContent = `“${q.content}”`;
-      document.getElementById('quote-author').textContent = `—— ${q.author}`;
-    })
-    .catch(() => {
-      document.getElementById('quote-content').textContent = '加载失败';
-    });
+      document.getElementById('dq-content')!.textContent = `“${q.content}”`;
+      document.getElementById('dq-author')!.textContent = `—— ${q.author}`;
+    } catch (e) {
+      document.getElementById('dq-content')!.textContent = '加载失败';
+    }
+  }
+  loadQuote();
 </script>
 
 <style>
-  .daily-quote-card {
-    background: rgba(255,255,255,0.08);
-    padding: 12px 14px;
-    border-radius: 10px;
+  .daily-quote-widget {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.06);
     margin-bottom: 16px;
-    font-size: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
   }
-  .dq-title { font-weight: bold; margin-bottom: 6px; }
-  #quote-content { margin: 0 0 4px; line-height: 1.5; }
-  #quote-author { opacity: 0.7; font-size: 12px; }
+  .dq-header {
+    font-weight: bold;
+    font-size: 14px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .dq-content {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #ddd;
+  }
+  .dq-author {
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 6px;
+    text-align: right;
+  }
 </style>
