@@ -189,8 +189,10 @@ const stats = [
       setTimeout(updateDynamicStats, 100);
     });
   }
-// 加载每日一言并自动插入
+// 加载每日一言（固定在左下角悬浮，确保一定能显示）
 async function loadDailyQuote() {
+  if (document.getElementById('daily-quote-float')) return;
+
   try {
     const res = await fetch('https://api.ltyyysls.me/quotes');
     const quotes = await res.json();
@@ -198,27 +200,33 @@ async function loadDailyQuote() {
 
     const q = quotes[Math.floor(Math.random() * quotes.length)];
     const box = document.createElement('div');
-    box.id = 'daily-quote-container';
-    box.style.cssText = 'margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.12);';
+    box.id = 'daily-quote-float';
+    box.style.cssText = `
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      max-width: 280px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(20, 20, 30, 0.85);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      font-size: 13px;
+      line-height: 1.5;
+    `;
     box.innerHTML = `
-      <div style="font-weight:bold;font-size:14px;margin-bottom:6px;">💬 每日一言</div>
-      <div style="font-size:13px;line-height:1.6;">“${q.content}”</div>
+      <div style="font-weight:bold;margin-bottom:6px;">💬 每日一言</div>
+      <div>“${q.content}”</div>
       <div style="font-size:12px;opacity:0.75;text-align:right;margin-top:4px;">—— ${q.author}</div>
     `;
-
-    // 找它自己所在的站点统计卡片容器
-    const scripts = document.querySelectorAll('script');
-    // 直接挂到侧边栏最后
-    const sidebar = document.querySelector('#left-sidebar, #right-sidebar');
-    if (sidebar) {
-      sidebar.appendChild(box);
-    } else {
-      // 兜底挂到 body
-      document.body.appendChild(box);
-    }
+    document.body.appendChild(box);
   } catch (e) {
     console.error('每日一言加载失败', e);
   }
 }
+loadDailyQuote();
+document.addEventListener('swup:contentReplaced', loadDailyQuote);
 loadDailyQuote();
 </script>
