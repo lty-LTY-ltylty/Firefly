@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Firefly 管理后台</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #333; }
+    .hidden { display: none !important; }
+    
+    /* 登录页 */
+    #login-view { height: 100vh; display: flex; align-items: center; justify-content: center; background: #eef2f8; }
+    .login-card { background: #fff; padding: 32px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); width: 320px; }
+    .login-card h2 { margin-bottom: 20px; text-align: center; font-size: 20px; }
+    .login-card input { width: 100%; padding: 10px; margin-bottom: 14px; border: 1px solid #dcdfe6; border-radius: 6px; outline: none; }
+    .login-card button { width: 100%; padding: 10px; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    
+    /* 后台主体 */
+    #app-view { display: flex; min-height: 100vh; }
+    .sidebar { width: 210px; background: #fff; border-right: 1px solid #ebeef5; padding: 16px 0; display: flex; flex-direction: column; }
+    .sidebar h3 { padding: 0 20px 16px; font-size: 16px; border-bottom: 1px solid #f0f0f0; }
+    .sidebar ul { list-style: none; margin-top: 12px; }
+    .sidebar li { padding: 12px 20px; cursor: pointer; font-size: 14px; color: #606266; }
+    .sidebar li.active, .sidebar li:hover { background: #f0f7ff; color: #3b82f6; font-weight: 600; border-right: 3px solid #3b82f6; }
+    
+    .main { flex: 1; padding: 24px 32px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .topbar h1 { font-size: 22px; }
+    .user-box { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+    .user-box button { padding: 5px 10px; border: 1px solid #dcdfe6; background: #fff; border-radius: 4px; cursor: pointer; }
+    
+    .card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+    .toolbar { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .toolbar input { padding: 8px 12px; border: 1px solid #dcdfe6; border-radius: 6px; width: 240px; }
+    .btn-primary { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #f0f0f0; text-align: left; }
+    th { color: #909399; font-weight: 500; }
+    .action-edit { color: #2563eb; cursor: pointer; border: none; background: none; margin-right: 10px; }
+    .action-del { color: #ef4444; cursor: pointer; border: none; background: none; }
+  </style>
+</head>
+<body>
+
+  <!-- 登录界面 -->
+  <div id="login-view">
+    <div class="login-card">
+      <h2>Firefly 管理后台</h2>
+      <input id="username" placeholder="账号 (默认 admin)" value="admin" />
+      <input id="password" type="password" placeholder="密码 (默认 admin123)" />
+      <button onclick="login()">登录</button>
+    </div>
+  </div>
+
+  <!-- 后台界面 -->
+  <div id="app-view" class="hidden">
+    <aside class="sidebar">
+      <h3>Firefly 管理后台</h3>
+      <ul>
+        <li class="active">💬 每日一言</li>
+        <li onclick="alert('后续可扩展文章管理')">📝 文章管理</li>
+        <li onclick="alert('后续可扩展公告')">📢 公告</li>
+        <li onclick="alert('后续可扩展配置')">⚙️ 系统设置</li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1>每日一言管理</h1>
+        <div class="user-box">
+          <span id="user-info">admin</span>
+          <button onclick="logout()">退出</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input id="searchInput" placeholder="搜索内容 / 作者" oninput="renderQuotes()" />
+          <button class="btn-primary" onclick="addQuote()">+ 新建一言</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>内容</th>
+              <th style="width: 160px;">作者</th>
+              <th style="width: 140px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="quote-list"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // 这里填你刚才绑定的 API 域名
+    const API_BASE = 'https://api.ltyyysls.me';
+    let token = localStorage.getItem('admin_token');
+    let allQuotes = [];
+
+    function showApp() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      loadMe();
+      loadQuotes();
+    }
+
+    async function login() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const res = await fetch(`${API_BASE}/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        token = data.token;
+        localStorage.setItem('admin_token', token);
+        showApp();
+      } else {
+        alert(data.error || '登录失败');
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('admin_token');
+      location.reload();
+    }
+
+    async function loadMe() {
+      const res = await fetch(`${API_BASE}/me`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!res.ok) return logout();
+    }
+
+    async function loadQuotes() {
+      const res = await fetch(`${API_BASE}/quotes`);
+      allQuotes = await res.json();
+      renderQuotes();
+    }
+
+    function renderQuotes() {
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allQuotes.filter(q =>
+        (q.content || '').toLowerCase().includes(keyword) ||
+        (q.author || '').toLowerCase().includes(keyword)
+      );
+      document.getElementById('quote-list').innerHTML = filtered.map(q => `
+        <tr>
+          <td>${q.content}</td>
+          <td>${q.author}</td>
+          <td>
+            <button class="action-edit" onclick="editQuote(${q.id})">✏️ 编辑</button>
+            <button class="action-del" onclick="deleteQuote(${q.id})">🗑️ 删除</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function addQuote() {
+      const content = prompt('输入一言内容：');
+      if (!content) return;
+      const author = prompt('输入作者：') || '未知';
+      await fetch(`${API_BASE}/quotes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ content, author })
+      });
+      loadQuotes();
+    }
+
+    async function editQuote(id) {
+      const q = allQuotes.find(x => x.id === id);
+      const content = prompt('修改内容：', q.content);
+      if (content === null) return;
+      const author = prompt('修改作者：', q.author);
+      await fetch(`${API_BASE}/quotes/${id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ content, author })
+      });
+      loadQuotes();
+    }
+
+    async function deleteQuote(id) {
+      if (!confirm('确定删除这条一言吗？')) return;
+      await fetch(`${API_BASE}/quotes/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      loadQuotes();
+    }
+
+    if (token) showApp();
+  </script>
+</body>
+</html>
